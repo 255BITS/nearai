@@ -2,14 +2,13 @@
 import logging
 import os
 
-from ddtrace import patch_all
 from dotenv import load_dotenv
 
 # Initialize env vars, logging, and Datadog tracing before any other imports
 load_dotenv()
 
 if os.environ.get("DD_ENABLED"):
-    patch_all()
+    import ddtrace.auto  # noqa: F401  # enable instrumentation before application imports
 
 # Configure logging
 logging.basicConfig(

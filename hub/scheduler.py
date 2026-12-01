@@ -7,7 +7,6 @@ from datetime import datetime
 from functools import partial
 
 from apscheduler.triggers.interval import IntervalTrigger
-from ddtrace import patch_all
 from dotenv import load_dotenv
 from nearai.shared.models import RunMode
 from sqlmodel import select
@@ -27,7 +26,7 @@ logging.basicConfig(
 )
 
 if os.environ.get("DD_ENABLED"):
-    patch_all()
+    import ddtrace.auto  # noqa: F401  # enable instrumentation before application imports
 
 
 class WarningFilter(logging.Filter):
