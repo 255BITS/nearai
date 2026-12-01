@@ -1,6 +1,7 @@
 import openai
 import json
 import time
+from typing import Any
 import nearai
 import requests
 
@@ -19,7 +20,7 @@ github_source = {
     "branch": "master"
 }
 
-create_request = {
+create_request: dict[str, Any] = {
     "name": "near_core_contracts_vector_store",
     "source": github_source,
     "source_auth": None,  # Add GitHub token here if the repo is private

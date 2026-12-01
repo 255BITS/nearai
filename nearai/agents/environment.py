@@ -14,7 +14,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, Dict, Iterable, List, Literal, Optional, Tuple, Union, cast
+from typing import TYPE_CHECKING, Any, Dict, Iterable, List, Literal, Optional, Tuple, Union, cast
 
 import psutil
 from litellm.types.completion import ChatCompletionMessageParam
@@ -56,6 +56,9 @@ from nearai.shared.near.sign import (
     validate_completion_signature,
 )
 from nearai.shared.secure_openai_clients import SecureAsyncOpenAI, SecureOpenAI
+
+if TYPE_CHECKING:
+    from openai.types.beta.threads.message_list_params import MessageListParams
 
 DELIMITER = "\n"
 CHAT_FILENAME = "chat.txt"
@@ -650,9 +653,10 @@ class Environment(object):
             thread_id: Optional[str] = None,
         ) -> List[Message]:
             """Returns messages from the environment."""
-            messages = hub_client.beta.threads.messages.list(
-                thread_id=thread_id or self._thread_id, limit=limit, order=order
-            )
+            params: MessageListParams = {"order": order}
+            if not isinstance(limit, NotGiven):
+                params["limit"] = limit
+            messages = hub_client.beta.threads.messages.list(thread_id=thread_id or self._thread_id, **params)
             self.add_system_log(f"Retrieved {len(messages.data)} messages from NEAR AI Hub")
             return messages.data
 

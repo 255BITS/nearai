@@ -16,14 +16,14 @@ dependencies = [
     "datasets>=2.20.0,<3.0.0",
     "ddtrace==4.17.2",
     "ed25519>=1.5,<2.0",
-    "fastapi>=0.111.0,<0.112.0",
+    "fastapi>=0.165.0,<0.166.0",
     "fire>=0.6.0,<0.7.0",
     "jinja2>=3.1.4,<4.0.0",
-    # Keep fresh installs on the hash-locked release reviewed before the 2026 compromise.
-    "litellm==1.61.20",
+    # Keep installs on the reviewed upstream release and its hash-locked artifacts.
+    "litellm==1.111.1",
     "mypy-boto3>=1.34.147,<2.0.0",
     "mypy-boto3-s3>=1.34.138,<2.0.0",
-    "openai>=1.66.2,<2.0.0",
+    "openai>=2.20.0,<3.0.0",
     "pandas-stubs>=2.2.2.240603,<3.0.0",
     "pathspec>=0.11.0",
     "peft>=0.10.0,<0.11.0",
@@ -70,6 +70,7 @@ explatform = [
 ]
 hub = [
     "fastapi-cli>=0.0.4,<1.0.0",
+    "python-multipart>=0.0.34",
     "python-dotenv>=1.0.1,<2.0.0",
     "sqlmodel>=0.0.21,<1.0.0",
     "python-docx>=1.1.2,<2.0.0",
