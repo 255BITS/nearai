@@ -1,4 +1,4 @@
-FROM python:3.10-slim
+FROM python:3.11-slim-bookworm
 
 ## Top level args / env vars
 ARG USER=user
@@ -30,10 +30,11 @@ RUN groupadd --gid $USER_GID $USER \
     && chown -R $USER:$USER /home/$USER
 
 USER ${USER}
-RUN python3 -m pip install --user uv
+RUN python3 -m pip install --user uv==0.11.2
 WORKDIR /home/${USER}/
-ENV PATH="/home/${USER}/.local/bin:${PATH}"
-COPY uv.lock ./
-RUN python3 -m uv sync
+ENV PATH="/home/${USER}/.venv/bin:/home/${USER}/.local/bin:${PATH}"
+ENV PYTHONPATH="/home/${USER}"
+COPY --chown=${USER_UID}:${USER_GID} pyproject.toml uv.lock ./
+RUN uv sync --locked --no-install-project
 COPY --chown=${USER_UID}:${USER_GID} . .
-RUN python3 -m uv sync
+RUN uv sync --locked
