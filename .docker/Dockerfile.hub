@@ -1,4 +1,5 @@
-FROM nearai_base:latest
+ARG BASE_IMAGE=nearai_base:latest
+FROM ${BASE_IMAGE}
 
 ## Top level args / env vars
 ARG USER=user
@@ -11,5 +12,6 @@ ENV DEBIAN_FRONTEND=noninteractive
 USER root
 RUN chmod +x /home/${USER}/hub/start.sh
 USER ${USER}
+RUN uv sync --locked --extra hub
 WORKDIR /home/${USER}/hub/
-CMD ["poetry", "run", "./start.sh"]
+CMD ["./start.sh"]

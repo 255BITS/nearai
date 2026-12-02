@@ -7,7 +7,7 @@ from subprocess import call
 from typing import Optional, Union
 
 import boto3
-from ddtrace import patch_all, tracer
+from ddtrace.trace import tracer
 from nearai.agents.agent import Agent
 from nearai.agents.environment import Environment
 from nearai.aws_runner.partial_near_client import PartialNearClient
@@ -20,7 +20,7 @@ from nearai.shared.provider_models import PROVIDER_MODEL_SEP
 
 # Initialize Datadog tracing
 if os.environ.get("DD_API_KEY"):
-    patch_all()
+    import ddtrace.auto  # noqa: F401  # enable instrumentation before application imports
 
 OUTPUT_PATH = "/tmp/nearai-agent-runner"
 DEFAULT_API_URL = "https://api.near.ai"

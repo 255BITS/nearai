@@ -2,7 +2,7 @@ import io
 import json
 from datetime import datetime
 from functools import cached_property
-from typing import Any, Dict, Iterable, List, Literal, Optional, Union
+from typing import TYPE_CHECKING, Any, Dict, Iterable, List, Literal, Optional, Union
 
 import litellm
 import openai
@@ -15,6 +15,7 @@ from openai.types.beta.thread import Thread
 from openai.types.file_object import FileObject
 from openai.types.vector_store import VectorStore
 from openai.types.vector_stores import VectorStoreFile
+from pydantic_core import to_jsonable_python
 
 from nearai.shared.client_config import (
     DEFAULT_MAX_RETRIES,
@@ -35,6 +36,9 @@ from nearai.shared.models import (
     StaticFileChunkingStrategyObjectParam,
 )
 from nearai.shared.provider_models import ProviderModels
+
+if TYPE_CHECKING:
+    from openai.types.vector_store_create_params import VectorStoreCreateParams
 
 
 class InferenceClient(object):
@@ -173,12 +177,10 @@ class InferenceClient(object):
             "Authorization": f"Bearer {auth_bearer_token}",
         }
 
-        data = {"query": query, "full_files": full_files}
-
         endpoint = f"{self._config.base_url}/vector_stores/{vector_store_id}/search"
 
         try:
-            response = requests.post(endpoint, headers=headers, json=data)
+            response = requests.post(endpoint, headers=headers, json={"query": query, "full_files": full_files})
             response.raise_for_status()
             return response.json()
         except requests.RequestException as e:
@@ -256,7 +258,7 @@ class InferenceClient(object):
         endpoint = f"{self._config.base_url}/vector_stores/from_source"
 
         try:
-            response = requests.post(endpoint, headers=headers, json=data)
+            response = requests.post(endpoint, headers=headers, json=to_jsonable_python(data))
             print(response.json())
             response.raise_for_status()
             return VectorStore(**response.json())
@@ -283,13 +285,12 @@ class InferenceClient(object):
         :return: Returns the created vector store or error.
         """
         client = openai.OpenAI(base_url=self._config.base_url, api_key=self._auth)
-        return client.vector_stores.create(
-            file_ids=file_ids,
-            name=name,
-            expires_after=expires_after,
-            chunking_strategy=chunking_strategy,
-            metadata=metadata,
-        )
+        params: VectorStoreCreateParams = {"file_ids": file_ids, "name": name, "metadata": metadata}
+        if not isinstance(expires_after, NotGiven):
+            params["expires_after"] = expires_after
+        if not isinstance(chunking_strategy, NotGiven):
+            params["chunking_strategy"] = chunking_strategy
+        return client.vector_stores.create(**params)
 
     def get_vector_store(self, vector_store_id: str) -> VectorStore:
         """Gets a vector store by id."""
@@ -395,7 +396,7 @@ class InferenceClient(object):
         endpoint = f"{self._config.base_url}/schedule_run"
 
         try:
-            response = requests.post(endpoint, headers=headers, json=data)
+            response = requests.post(endpoint, headers=headers, json=to_jsonable_python(data))
             response.raise_for_status()
             return response.json()
         except requests.RequestException as e:
