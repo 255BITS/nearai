@@ -30,11 +30,11 @@ RUN groupadd --gid $USER_GID $USER \
     && chown -R $USER:$USER /home/$USER
 
 USER ${USER}
-RUN python3 -m pip install --user uv==0.11.2
+RUN python3 -m pip install --user uv==0.13.12
 WORKDIR /home/${USER}/
 ENV PATH="/home/${USER}/.venv/bin:/home/${USER}/.local/bin:${PATH}"
 ENV PYTHONPATH="/home/${USER}"
 COPY --chown=${USER_UID}:${USER_GID} pyproject.toml uv.lock ./
-RUN uv sync --locked --no-install-project
+RUN --mount=type=cache,id=nearai-uv,target=/home/${USER}/.cache/uv,uid=${USER_UID},gid=${USER_GID} uv sync --locked --no-install-project
 COPY --chown=${USER_UID}:${USER_GID} . .
-RUN uv sync --locked
+RUN --mount=type=cache,id=nearai-uv,target=/home/${USER}/.cache/uv,uid=${USER_UID},gid=${USER_GID} uv sync --locked
