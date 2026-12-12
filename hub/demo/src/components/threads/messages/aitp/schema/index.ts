@@ -48,7 +48,7 @@ const aitpSchema = z.union([
   requestDecisionSchema,
 ]);
 
-const aitpSchemaWithoutPassthrough = z.union([
+export const aitpSchemaWithoutPassthrough = z.union([
   dataSchema.strip(),
   decisionSchema.strip(),
   paymentAuthorizationSchema.strip(),

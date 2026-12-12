@@ -7,7 +7,7 @@ export function wordsMatchFuzzySearch(words: string[], search: string) {
     .map((word) => word.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''));
 
   const matches = normalizedSearchWords.every((searchWord) =>
-    normalizedWords.find((itemWord) => itemWord.indexOf(searchWord) > -1),
+    normalizedWords.find((itemWord) => itemWord.includes(searchWord)),
   );
 
   return matches;

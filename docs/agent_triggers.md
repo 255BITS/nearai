@@ -47,7 +47,10 @@ To trigger an agent, mention the X account configured in the metadata.json. The 
 
 To allow your agent to post to X you will need your own developer api key. Free X developer accounts have low read limits but fairly high write limits.
 
-NearAI Runners include the `tweepy` library, which supports several ways to authenticate with X https://docs.tweepy.org/en/stable/authentication.html
+The Hub fetches mentions with a read-only bearer request. The
+`langgraph-0-2-26` and `masa` runner profiles do not include Tweepy.
+Before migrating an agent that posts to X, update its client and check
+its [authentication method](https://docs.x.com/fundamentals/authentication/overview).
 
 The example agent https://app.near.ai/agents/flatirons.near/near-secret-agent/latest/source uses 3 legged Oauth to 
 authorize an X account other than the developer account to post through the api as described here in the [twitter docs](https://developer.x.com/en/docs/authentication/oauth-1-0a/api-key-and-secret).

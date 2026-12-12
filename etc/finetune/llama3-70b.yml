@@ -11,7 +11,7 @@
 
 # Tokenizer
 tokenizer:
-  _component_: torchtune.models.llama3.Llama3Tokenizer
+  _component_: torchtune.models.llama3.llama3_tokenizer
   path: {TOKENIZER}
 
 # Model Arguments
@@ -24,7 +24,7 @@ model:
   lora_alpha: 32
 
 checkpointer:
-  _component_: torchtune.utils.FullModelHFCheckpointer
+  _component_: torchtune.training.FullModelHFCheckpointer
   checkpoint_dir: {MODEL}
   checkpoint_files: [
     model-00001-of-00030.safetensors,
@@ -59,10 +59,10 @@ checkpointer:
     model-00030-of-00030.safetensors,
   ]
   recipe_checkpoint: {RECIPE_CHECKPOINT}
-  resume_from_checkpoint: {RESUME_FROM_CHECKPOINT}
+  should_load_recipe_state: {RESUME_FROM_CHECKPOINT}
   output_dir: {CHECKPOINT_OUTPUT_DIR}
   model_type: LLAMA3
-resume_from_checkpoint: False
+resume_from_checkpoint: {RESUME_FROM_CHECKPOINT}
 
 # Dataset and Sampler
 dataset:
@@ -78,7 +78,7 @@ optimizer:
   weight_decay: 0.01
   lr: 3e-4
 lr_scheduler:
-  _component_: torchtune.modules.get_cosine_schedule_with_warmup
+  _component_: torchtune.training.lr_schedulers.get_cosine_schedule_with_warmup
   num_warmup_steps: 100
 
 loss:
@@ -92,7 +92,7 @@ gradient_accumulation_steps: 1
 # Logging
 output_dir: {LOGGING_OUTPUT_DIR}
 metric_logger:
-  _component_: torchtune.utils.metric_logging.DiskLogger
+  _component_: torchtune.training.metric_logging.DiskLogger
   log_dir: ${{output_dir}}
 log_every_n_steps: 1
 log_peak_memory_stats: False

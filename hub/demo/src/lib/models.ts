@@ -356,7 +356,7 @@ export const threadMessageContentModel = z.object({
 
 export const threadMessageModel = z.object({
   id: z.string(),
-  assistant_id: z.unknown(),
+  assistant_id: z.unknown().optional(),
   attachments: z
     .object({
       file_id: z.string(),
@@ -368,7 +368,7 @@ export const threadMessageModel = z.object({
   completed_at: z.number().nullable(),
   content: threadMessageContentModel.array(),
   incomplete_at: z.number().nullable(),
-  incomplete_details: z.unknown().nullable(),
+  incomplete_details: z.unknown().nullish(),
   metadata: threadMessageMetadataModel.nullish(),
   object: z.string(),
   role: z.enum(['user', 'assistant', 'system']),

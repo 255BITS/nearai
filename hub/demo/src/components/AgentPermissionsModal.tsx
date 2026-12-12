@@ -164,7 +164,7 @@ export const AgentPermissionsModal = ({
 
     if (check?.allowed) {
       clearRequests();
-      requests && onAllow(requests);
+      if (requests) onAllow(requests);
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps

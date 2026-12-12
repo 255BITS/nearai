@@ -2,7 +2,7 @@ from typing import Any, Dict, List, Mapping, Optional
 
 from datasets import load_from_disk  # type: ignore
 from torch.utils.data import Dataset
-from torchtune.modules.tokenizers import BaseTokenizer
+from torchtune.modules.transforms.tokenizers import BaseTokenizer
 
 
 def truncate(

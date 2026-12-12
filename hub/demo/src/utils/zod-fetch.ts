@@ -11,11 +11,11 @@ type AnyFetcher = (...args: any[]) => any;
 type Schema<TData> =
   | {
       passthrough: () => {
-        safeParse: (data: unknown) => z.SafeParseReturnType<unknown, TData>;
+        safeParse: (data: unknown) => z.ZodSafeParseResult<TData>;
       };
     }
   | {
-      safeParse: (data: unknown) => z.SafeParseReturnType<unknown, TData>;
+      safeParse: (data: unknown) => z.ZodSafeParseResult<TData>;
     };
 
 type ZodFetcher<TFetcher extends AnyFetcher> = <TData>(
@@ -30,7 +30,7 @@ const defaultFetcher = async (...args: Parameters<typeof fetch>) => {
     try {
       const body = await response.json().catch(() => response.text());
       console.error(body);
-    } catch (error) {}
+    } catch {}
 
     throw new TRPCError({
       code: statusCodeToTRPCErrorCode(response.status),
@@ -38,7 +38,7 @@ const defaultFetcher = async (...args: Parameters<typeof fetch>) => {
     });
   }
 
-  return response.json();
+  return response.json() as Promise<unknown>;
 };
 
 /**

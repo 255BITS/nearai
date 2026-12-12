@@ -375,6 +375,7 @@ const SecretForm = ({ entry, existingVariable, onFinish }: SecretFormProps) => {
 
       await removeMutation.mutateAsync({
         ...existingVariable.secret,
+        version: existingVariable.secret.version,
         category: entry.category,
       });
 

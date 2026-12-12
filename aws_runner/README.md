@@ -6,6 +6,14 @@ and to fetch and store environments. An environment is the files that result fro
 include chat.txt and system.log.txt files.
 
 
+## Framework compatibility
+
+`langgraph-0-2-26` is a deployment identifier. That image and the `masa`
+profile now install LangGraph 1.3.3 and LangChain 1.6.0. Test existing
+agents with the 1.x APIs before deploying either image. Both profiles
+omit Tweepy because its OAuthLib dependency has no compatible security
+fix. Agents using X need a compatible client and their own credentials.
+
 ## Local testing
 __Docker must be run from the root of the repository so the Dockerfile can pull in the openapi_client and shared directories.__
 
@@ -15,7 +23,7 @@ Minimal framework `docker build -f aws_runner/py_runner/Dockerfile --platform li
 
 Typescript framework `docker build -f aws_runner/ts_runner/Dockerfile --platform linux/amd64 --build-arg FRAMEWORK=-ts -t nearai-runner:test .`
 
-LangGraph framework `docker build -f aws_runner/py_runner/Dockerfile --platform linux/amd64 --build-arg FRAMEWORK=-langgraph-1-4 -t nearai-runner:test .`
+LangGraph framework `docker build -f aws_runner/py_runner/Dockerfile --platform linux/amd64 --build-arg FRAMEWORK=-langgraph-0-2-26 -t nearai-runner:test .`
 
 Then `docker run --platform linux/amd64 -p 9001:8080 nearai-runner:test` will start the server on port 9000.
 
@@ -43,7 +51,15 @@ curl "http://localhost:9000/2015-03-31/functions/function/invocations" \
 EOF
 ```
 
-### Local testing with Hub UI
+### Framework compatibility
+
+`langgraph-0-2-26` is a deployment identifier. That image and the `masa`
+profile now install LangGraph 1.3.3 and LangChain 1.6.0. Test existing
+agents with the 1.x APIs before deploying either image. Both profiles
+omit Tweepy because its OAuthLib dependency has no compatible security
+fix. Agents using X need a compatible client and their own credentials.
+
+## Local testing with Hub UI
 
 By default, an AWS Lambda runner is used to execute the agent's code, but you can switch to using local runner by specifying the environment variables (which can be set in `/hub/.env`):
 
