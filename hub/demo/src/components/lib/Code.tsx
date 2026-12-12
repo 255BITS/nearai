@@ -1,4 +1,4 @@
-`use client`;
+'use client';
 
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 
@@ -23,8 +23,7 @@ export type CodeLanguage =
   | 'markdown'
   | 'python'
   | 'json'
-  // eslint-disable-next-line @typescript-eslint/ban-types
-  | (string & {})
+  | (string & Record<never, never>)
   | undefined
   | null;
 

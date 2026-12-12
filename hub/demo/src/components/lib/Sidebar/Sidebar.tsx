@@ -30,7 +30,7 @@ export const Root = (props: { children: ReactNode }) => {
     resizeObserver.observe(element);
     window.addEventListener('scroll', calculateSize);
 
-    () => {
+    return () => {
       resizeObserver.disconnect();
       window.removeEventListener('scroll', calculateSize);
     };

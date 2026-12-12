@@ -434,7 +434,7 @@ export const AgentRunner = ({
 
     setAddMessage(chatMutation.mutateAsync);
 
-    () => {
+    return () => {
       setAddMessage(undefined);
     };
   }, [chatMutation.mutateAsync, setAddMessage]);

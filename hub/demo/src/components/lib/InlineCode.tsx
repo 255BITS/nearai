@@ -15,7 +15,9 @@ export const InlineCode = ({ children }: Props) => {
       <button
         type="button"
         className={s.inlineCode}
-        onClick={() => copyTextToClipboard(String(children))}
+        onClick={(event) =>
+          copyTextToClipboard(event.currentTarget.textContent ?? '')
+        }
       >
         {children}
       </button>

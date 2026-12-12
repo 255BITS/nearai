@@ -14,8 +14,7 @@ export type IframePostMessageEventHandler<T = any> = (
 
 type Props = Omit<ComponentProps<'iframe'>, 'nonce'> & {
   html: string;
-  // eslint-disable-next-line @typescript-eslint/ban-types
-  height?: 'auto' | (string & {});
+  height?: 'auto' | (string & Record<never, never>);
   fixedHeight?: string;
   onPostMessage?: IframePostMessageEventHandler;
   postMessage?: unknown;
@@ -62,7 +61,7 @@ export const IframeWithBlob = ({
       resetComputedHeight();
     }
     window.addEventListener('resize', resize);
-    () => {
+    return () => {
       window.removeEventListener('resize', resize);
     };
   }, [resetComputedHeight]);

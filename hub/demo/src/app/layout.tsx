@@ -3,7 +3,7 @@ import '@near-pagoda/ui/styles.css';
 import '@near-wallet-selector/modal-ui/styles.css';
 
 import { type Metadata } from 'next';
-import { type ReactNode } from 'react';
+import { type ReactNode, Suspense } from 'react';
 
 import { Layout } from '~/components/Layout';
 import { APP_TITLE } from '~/constants';
@@ -35,7 +35,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
 
       <body>
-        <Layout>{children}</Layout>
+        <Suspense fallback={<main aria-busy="true">Loading…</main>}>
+          <Layout>{children}</Layout>
+        </Suspense>
       </body>
     </html>
   );

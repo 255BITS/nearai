@@ -3,14 +3,12 @@
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 
+import { fileURLToPath } from 'node:url';
+
 import { env } from './src/env.js';
 
 /** @type {import("next").NextConfig} */
 const config = {
-  experimental: {
-    missingSuspenseWithCSRBailout: false,
-  },
-
   async rewrites() {
     return [
       {
@@ -21,6 +19,19 @@ const config = {
   },
 
   webpack(config) {
+    // Meteor's query-string 7 expects a callable CommonJS export.
+    // Restrict the adapter to that consumer. The patched decoder is ESM.
+    config.module.rules.push({
+      test: /[\\/]node_modules[\\/]query-string[\\/]index\.js$/,
+      resolve: {
+        alias: {
+          'decode-uri-component$': fileURLToPath(
+            new URL('./compat/decode-uri-component.cjs', import.meta.url),
+          ),
+        },
+      },
+    });
+
     // @ts-expect-error https://react-svgr.com/docs/next
     const fileLoaderRule = config.module.rules.find((rule) =>
       rule.test?.test?.('.svg'),

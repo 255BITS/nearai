@@ -42,7 +42,7 @@ function returnLocalStorageAuthStoreToMigrate() {
       );
 
       localStorage.removeItem(authStoreName);
-    } catch (error) {}
+    } catch {}
   }
 
   return auth;

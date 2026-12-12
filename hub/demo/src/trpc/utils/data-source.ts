@@ -68,7 +68,7 @@ export async function loadEntriesFromDirectory(
                 _results.push(metadata);
               }
             }
-          } catch (error) {
+          } catch {
             // Ignore error if agent.py doesn't exist or any other read error
           }
         }

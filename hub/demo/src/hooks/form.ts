@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
-  type FieldValues,
   type Path,
   type PathValue,
   useForm,
@@ -8,26 +7,27 @@ import {
 } from 'react-hook-form';
 import { type z } from 'zod';
 
-export type UseZodFormParams<Schema extends z.Schema<FieldValues>> = Parameters<
-  typeof useForm<z.infer<Schema>>
+export type UseZodFormParams<Schema extends z.ZodObject> = Parameters<
+  typeof useForm<z.input<Schema>, unknown, z.output<Schema>>
 >[0];
 
-export function useZodForm<Schema extends z.ZodObject<FieldValues>>(
-  schema: Schema,
+export function useZodForm<Schema extends z.ZodObject>(
+  schema: Schema & z.ZodType<z.output<Schema>, z.input<Schema>>,
   props?: UseZodFormParams<Schema>,
 ) {
-  return useForm<z.infer<Schema>>({
+  return useForm<z.input<Schema>, unknown, z.output<Schema>>({
     ...props,
-    resolver: zodResolver(schema),
+    resolver: zodResolver<z.input<Schema>, unknown, z.output<Schema>>(schema),
   });
 }
 
-export type ZodSubmitHandler<Schema extends z.ZodObject<FieldValues>> =
-  Parameters<ReturnType<typeof useZodForm<Schema>>['handleSubmit']>[0];
+export type ZodSubmitHandler<Schema extends z.ZodObject> = Parameters<
+  ReturnType<typeof useZodForm<Schema>>['handleSubmit']
+>[0];
 
-export function updateFields<Schema extends z.ZodObject<FieldValues>>(
+export function updateFields<Schema extends z.ZodObject>(
   form: UseFormReturn<z.infer<Schema>>,
-  schema: Schema,
+  schema: Schema & z.ZodType<z.output<Schema>, z.input<Schema>>,
   fieldsToUpdate: Partial<z.infer<Schema>>,
 ) {
   if (fieldsToUpdate && Object.keys(fieldsToUpdate).length > 0) {

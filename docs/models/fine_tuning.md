@@ -4,6 +4,24 @@ As a part of the `nearai` project, we provide a collection of tools to fine-tune
 
 In this guide, we will walk through the process of fine-tuning `llama-3-8b-instruct` on the [orca-math-word-problems-200k](https://huggingface.co/datasets/HuggingFaceH4/orca-math-word-problems-200k) dataset to improve its performance on the [gsm8k](https://huggingface.co/datasets/gsm8k) benchmark.
 
+## Separate Python environments
+
+Use Python 3.11 and the checked-in lockfile. Run these commands from
+the repository root. Use a different virtual environment for each
+profile. The Hub and vLLM require different FastAPI versions. Keep training
+separate so serving dependencies do not change a training run.
+
+```bash
+UV_PROJECT_ENVIRONMENT=.venv-train uv sync --locked --extra torch
+UV_PROJECT_ENVIRONMENT=.venv-train uv run --locked --extra torch python -m unittest nearai.tests.test_finetune_runtime
+UV_PROJECT_ENVIRONMENT=.venv-serve uv sync --locked --extra vllm
+UV_PROJECT_ENVIRONMENT=.venv-hub uv sync --locked --extra hub
+```
+
+Only install the profiles you use. Select the training environment
+for dataset preparation and training, then the serving environment
+for the inference server.
+
 # Step 1: Create the dataset
 
 The two datasets we will be using are [orca-math-word-problems-200k](https://huggingface.co/datasets/HuggingFaceH4/orca-math-word-problems-200k) and [gsm8k](https://huggingface.co/datasets/gsm8k). Both datasets are a collection of word based math problems + answers. For convenience, we will download the datasets from huggingface, save it to disk, and then upload it into the `nearai` registry.
@@ -89,7 +107,7 @@ Under the hood, `nearai` uses [torchtune](https://github.com/pytorch/torchtune) 
 Here is the command we used to fine-tune `llama-3-8b-instruct` on our combined `orca-math-word-problems-200k` and `gsm8k` dataset on an 8-GPU machine:
 
 ```bash
-uv run python3 -m nearai finetune start \
+UV_PROJECT_ENVIRONMENT=.venv-train uv run --locked --extra torch python -m nearai finetune start \
     --model llama-3-8b-instruct \
     --format llama3-8b \
     --tokenizer llama-3-8b-instruct/tokenizer.model \
@@ -109,7 +127,7 @@ Included in the output of the command is the path to the fine-tuned model checkp
 To serve fine-tuned models, we use [vllm](https://github.com/vllm-project/vllm). Once we serve the fine-tuned model + the baseline model, we will benchmark it against both.
 
 ```
-uv run python3 -m vllm.entrypoints.openai.api_server \
+UV_PROJECT_ENVIRONMENT=.venv-serve uv run --locked --extra vllm python -m vllm.entrypoints.openai.api_server \
     --model meta-llama/Meta-Llama-3-8B-Instruct \
     --enable-lora \
     --lora-modules mynewlora=<path_to_checkpoint> \
